@@ -3,17 +3,48 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Menu, X } from 'lucide-react';
-import { useState } from 'react';
+import { useState, useEffect, useRef } from 'react';
 
 function Navbar() {
   const pathname = usePathname();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const menuRef = useRef(null);
+  const menuButtonRef = useRef(null);
 
   const linkClasses = (path) => {
     return pathname === path
       ? 'text-secondary font-bold'
       : 'text-text hover:text-secondary';
   };
+  
+  // Close menu on route change
+  useEffect(() => {
+    if (isMenuOpen) {
+      setIsMenuOpen(false);
+    }
+  }, [pathname]);
+
+  // Close menu on click outside
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (
+        menuRef.current &&
+        !menuRef.current.contains(event.target) &&
+        menuButtonRef.current &&
+        !menuButtonRef.current.contains(event.target)
+      ) {
+        setIsMenuOpen(false);
+      }
+    };
+
+    if (isMenuOpen) {
+      document.addEventListener('mousedown', handleClickOutside);
+    }
+
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, [isMenuOpen]);
 
   return (
     <nav className="bg-white shadow-lg sticky top-0 z-50">
@@ -32,7 +63,7 @@ function Navbar() {
           </ul>
 
           {/* Mobile Menu Button */}
-          <div className="md:hidden">
+          <div className="md:hidden" ref={menuButtonRef}>
             <button onClick={() => setIsMenuOpen(!isMenuOpen)} className="text-primary focus:outline-none">
               {isMenuOpen ? <X size={24} /> : <Menu size={24} />}
             </button>
@@ -42,7 +73,7 @@ function Navbar() {
 
       {/* Mobile Menu */}
       {isMenuOpen && (
-        <div className="md:hidden">
+        <div ref={menuRef} className="md:hidden absolute w-full bg-white shadow-lg">
           <ul className="px-2 pt-2 pb-3 space-y-1 sm:px-3">
             <li><Link href="/gold-silver-rates" className={`${linkClasses('/gold-silver-rates')} block px-3 py-2 rounded-md text-base font-medium`}>Gold & Silver</Link></li>
             <li><Link href="/tourism" className={`${linkClasses('/tourism')} block px-3 py-2 rounded-md text-base font-medium`}>Tourism</Link></li>
