@@ -2,6 +2,22 @@
 @tailwind components;
 @tailwind utilities;
 
-body {
-  background-color: #f3f4f6;
+@layer base {
+  html { scroll-behavior: smooth; }
+  body { @apply bg-white text-ink font-body text-[17px] leading-relaxed antialiased; font-feature-settings: 'lnum'; }
+  h1, h2, h3 { @apply font-head font-extrabold text-ink; text-wrap: balance; }
+  h1 { @apply text-4xl sm:text-5xl leading-[1.1]; }
+  h2 { @apply text-2xl sm:text-3xl leading-tight; }
+  h3 { @apply text-xl leading-snug; }
+  :focus-visible { outline: 3px solid #0B6E4F; outline-offset: 2px; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+}
+
+@layer components {
+  .wrap { @apply mx-auto w-full max-w-6xl px-4 sm:px-6; }
+  .link { @apply text-leaf underline decoration-leaf/40 underline-offset-4 hover:decoration-leaf; }
+  .button { @apply inline-block rounded bg-leaf px-5 py-2.5 font-semibold text-white hover:bg-ink disabled:opacity-60; }
+  .box { @apply mt-1 block w-full rounded border border-ink/30 bg-white px-3 py-2 text-ink; }
+  .label { @apply block font-semibold; }
+  .rule { @apply border-t border-ink/15; }
 }

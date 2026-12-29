@@ -1,32 +1,21 @@
 /** @type {import('tailwindcss').Config} */
 export default {
   content: [
-    "./index.html",
     "./src/**/*.{js,ts,jsx,tsx}",
   ],
   theme: {
     extend: {
       colors: {
-        'primary': '#2C3E50',
-        'secondary': '#3498DB', 
-        'text': '#34495E',
-        'background': '#F4F6F8',
-        'accent': '#EAF2F8',
+        plate: '#FFC72C', // the yellow of a Chennai auto and its number plate
+        ink: '#17302A',
+        leaf: '#0B6E4F',
+        sea: '#EAF2EE',
+        brick: '#B83A26',
       },
-      animation: {
-        marquee: 'marquee 25s linear infinite',
-        marquee2: 'marquee2 25s linear infinite',
+      fontFamily: {
+        head: ['Catamaran', 'sans-serif'],
+        body: ['"Mukta Malar"', 'sans-serif'],
       },
-      keyframes: {
-        marquee: {
-          '0%': { transform: 'translateX(0%)' },
-          '100%': { transform: 'translateX(-100%)' },
-        },
-        marquee2: {
-          '0%': { transform: 'translateX(100%)' },
-          '100%': { transform: 'translateX(0%)' },
-        }
-      }
     },
   },
   plugins: [],
