@@ -19,7 +19,7 @@ export default async function AdminPage() {
       items = Object.fromEntries(kinds.map((kind, i) => [kind, lists[i]]));
     } catch (error) {
       console.error(error);
-      problem = 'Could not read the saved items. Check the Supabase settings and that supabase.sql was run.';
+      problem = 'Could not read the saved items. Check the database connection.';
     }
   }
 
@@ -29,7 +29,7 @@ export default async function AdminPage() {
       {!adminReady() && <p className="mt-4">Set <code>ADMIN_PASSWORD</code> (10 characters or more) to open this page. The README has the steps.</p>}
       {adminReady() && !inside && <AdminLogin />}
       {inside && crmUrl && <p className="mt-4">New messages go to <a className="link font-semibold" href={crmUrl}>MEI CRM</a>. You can post jobs and franchise openings there too.</p>}
-      {inside && !canSave && !crmUrl && <p className="mt-4">You are logged in, but there is nowhere to save. Add the two Supabase settings from the README.</p>}
+      {inside && !canSave && !crmUrl && <p className="mt-4">You are logged in, but there is nowhere to save. Connect a database as the README shows.</p>}
       {problem && <p className="mt-4 font-semibold text-brick">{problem}</p>}
       {items && <AdminPanel items={items} day={today()} />}
     </div>

@@ -8,13 +8,13 @@ const refuse = (message, status) => NextResponse.json({ message }, { status });
 
 async function change(work) {
   if (!(await isAdmin())) return refuse('Please log in again.', 401);
-  if (!canSave) return refuse('Saving is not set up. Add the Supabase settings from the README.', 503);
+  if (!canSave) return refuse('Saving is not set up. Connect a database as the README shows.', 503);
   try {
     const answer = await work();
     if (answer) return answer;
   } catch (error) {
     console.error(error);
-    return refuse('Could not save. Check the Supabase settings.', 500);
+    return refuse('Could not save. Check the database connection.', 500);
   }
   revalidatePath('/', 'layout');
   return NextResponse.json({ done: true });

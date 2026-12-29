@@ -1,5 +1,4 @@
--- Run this once in the Supabase SQL editor.
--- Row level security is on with no rules, so only the server's service key can read or write.
+-- Runs before every build when DATABASE_URL is set (scripts/database.mjs).
 
 create table if not exists items (
   id uuid primary key default gen_random_uuid(),
@@ -9,4 +8,3 @@ create table if not exists items (
 );
 
 create index if not exists items_kind_created on items (kind, created_at desc);
-alter table items enable row level security;

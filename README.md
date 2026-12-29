@@ -19,9 +19,7 @@ Open http://localhost:3000. Rates work without any key.
 
 1. Copy `.env.example` to `.env.local` and set `ADMIN_PASSWORD`.
 2. On your own computer, items are saved in `.data/items.json`.
-3. On Vercel, make a free Supabase project, run `supabase.sql` in its SQL editor, then add `SUPABASE_URL`, `SUPABASE_SERVICE_KEY` and `ADMIN_PASSWORD` under Settings > Environment Variables and redeploy.
-
-Keep the service key on the server only. Never start its name with `NEXT_PUBLIC_`.
+3. On Vercel, connect a free [Neon](https://neon.com) database under Storage. It adds `DATABASE_URL` by itself. Then add `ADMIN_PASSWORD` under Settings > Environment Variables and redeploy. The build makes the table.
 
 ## MEI CRM
 

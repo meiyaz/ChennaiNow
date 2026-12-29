@@ -1,27 +1,28 @@
 // Saves what the admin posts and what visitors send.
-// Uses Supabase when its two settings are present. On your own computer it falls back to a file.
+// Uses the PostgreSQL database in DATABASE_URL. On your own computer it falls back to a file.
 
 import { promises as fs } from 'fs';
 import path from 'path';
 import { randomUUID } from 'crypto';
+import { unstable_cache } from 'next/cache';
+import { connect } from './database.mjs';
 
-const url = process.env.SUPABASE_URL;
-const key = process.env.SUPABASE_SERVICE_KEY;
-const useSupabase = Boolean(url && key);
+const url = process.env.DATABASE_URL;
+// Kept between reloads while developing, so connections do not pile up
+const sql = url ? (globalThis.chennaiNowSql ??= connect(url, { max: 3, idle_timeout: 20 })) : null;
 const file = path.join(process.cwd(), '.data', 'items.json');
 
-// Vercel has no lasting disk, so nothing can be saved there without Supabase
-export const canSave = useSupabase || !process.env.VERCEL;
+// Vercel has no lasting disk, so nothing can be saved there without a database
+export const canSave = Boolean(sql) || !process.env.VERCEL;
 
-async function supabase(query, options = { cache: 'no-store' }) {
-  const res = await fetch(`${url}/rest/v1/items${query}`, {
-    ...options,
-    signal: AbortSignal.timeout(8000),
-    headers: { apikey: key, Authorization: `Bearer ${key}`, 'Content-Type': 'application/json', Prefer: 'return=representation' },
-  });
-  if (!res.ok) throw new Error(`Supabase answered ${res.status}: ${await res.text()}`);
-  return res.json();
+const asItem = (row) => ({ ...row, created_at: row.created_at.toISOString() });
+
+async function read(kind) {
+  const rows = await sql`select id, kind, data, created_at from items where kind = ${kind} order by created_at desc limit 200`;
+  return rows.map(asItem);
 }
+
+const readCached = unstable_cache(read, ['items'], { revalidate: 300 });
 
 async function readFile() {
   try {
@@ -40,9 +41,7 @@ async function writeFile(items) {
 // Newest first. Public pages may reuse an answer for five minutes, the admin page always asks again.
 export async function list(kind, { fresh = false } = {}) {
   if (!canSave) return [];
-  if (useSupabase) {
-    return supabase(`?kind=eq.${encodeURIComponent(kind)}&order=created_at.desc&limit=200`, fresh ? { cache: 'no-store' } : { next: { revalidate: 300 } });
-  }
+  if (sql) return fresh ? read(kind) : readCached(kind);
   return (await readFile()).filter((item) => item.kind === kind).reverse();
 }
 
@@ -57,7 +56,10 @@ export async function listOrEmpty(kind) {
 }
 
 export async function add(kind, data) {
-  if (useSupabase) return (await supabase('', { cache: 'no-store', method: 'POST', body: JSON.stringify({ kind, data }) }))[0];
+  if (sql) {
+    const [row] = await sql`insert into items (kind, data) values (${kind}, ${sql.json(data)}) returning id, kind, data, created_at`;
+    return asItem(row);
+  }
   const items = await readFile();
   const item = { id: randomUUID(), kind, data, created_at: new Date().toISOString() };
   await writeFile([...items, item]);
@@ -65,8 +67,8 @@ export async function add(kind, data) {
 }
 
 export async function remove(kind, id) {
-  if (useSupabase) {
-    await supabase(`?kind=eq.${encodeURIComponent(kind)}&id=eq.${encodeURIComponent(id)}`, { cache: 'no-store', method: 'DELETE' });
+  if (sql) {
+    await sql`delete from items where kind = ${kind} and id = ${id}`;
     return;
   }
   await writeFile((await readFile()).filter((item) => !(item.kind === kind && item.id === id)));
