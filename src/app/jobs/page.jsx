@@ -1,4 +1,4 @@
-import { listOrEmpty } from '../../lib/store';
+import { getJobs } from '../../lib/crm';
 import { niceDate, today } from '../../lib/format';
 import { areas, portals, warnings } from '../../data/jobs';
 
@@ -6,7 +6,7 @@ export const metadata = { title: 'Jobs in Chennai' };
 export const revalidate = 300;
 
 export default async function JobsPage() {
-  const jobs = (await listOrEmpty('job')).filter((job) => job.data.closes >= today());
+  const jobs = (await getJobs()).filter(({ data }) => !data.closes || data.closes >= today());
   return (
     <div className="wrap py-12">
       <h1>Jobs in Chennai</h1>
@@ -20,12 +20,12 @@ export default async function JobsPage() {
             <li key={id} className="rule grid gap-2 py-5 md:grid-cols-[1fr_auto] md:gap-8">
               <div>
                 <h3>{job.title}</h3>
-                <p className="text-ink/70">{job.company}, {job.area}{job.pay ? `. Pay: ${job.pay}` : ''}</p>
+                <p className="text-ink/70">{[job.company, job.area].filter(Boolean).join(', ')}{job.pay ? `. Pay: ${job.pay}` : ''}</p>
                 <p className="mt-2 whitespace-pre-line break-words">{job.details}</p>
               </div>
               <p className="md:text-right">
-                <a href={job.link} className="button" target="_blank" rel="noopener noreferrer nofollow">Apply</a>
-                <span className="mt-2 block text-ink/70">Closes {niceDate(job.closes)}</span>
+                {job.link && <a href={job.link} className="button" target="_blank" rel="noopener noreferrer nofollow">Apply</a>}
+                {job.closes && <span className="mt-2 block text-ink/70">Closes {niceDate(job.closes)}</span>}
               </p>
             </li>
           ))}

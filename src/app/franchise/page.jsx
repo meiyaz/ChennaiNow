@@ -1,12 +1,12 @@
 import BreakEven from '../../components/BreakEven';
-import { listOrEmpty } from '../../lib/store';
+import { getFranchises } from '../../lib/crm';
 import { licences, questions, steps } from '../../data/franchise';
 
 export const metadata = { title: 'Starting a franchise in Chennai' };
 export const revalidate = 300;
 
 export default async function FranchisePage() {
-  const openings = await listOrEmpty('franchise');
+  const openings = await getFranchises();
   return (
     <div className="wrap py-12">
       <h1>Starting a franchise in Chennai</h1>

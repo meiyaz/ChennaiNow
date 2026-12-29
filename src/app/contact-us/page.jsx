@@ -1,4 +1,5 @@
 import ContactForm from '../../components/ContactForm';
+import { crmUrl } from '../../lib/crm';
 import { canSave } from '../../lib/store';
 
 export const metadata = { title: 'Contact us' };
@@ -13,7 +14,7 @@ export default function ContactUsPage() {
         <p className="mt-6">Email <a className="link break-all font-semibold" href={`mailto:${email}`}>{email}</a></p>
         <p className="mt-6 text-ink/80">For a job, include the company, area, pay, closing date and a link to apply. We cannot give advice on buying gold or on a particular franchise.</p>
       </div>
-      {canSave && <ContactForm />}
+      {(crmUrl || canSave) && <ContactForm />}
     </div>
   );
 }

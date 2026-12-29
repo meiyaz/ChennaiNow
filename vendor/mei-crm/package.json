@@ -1,0 +1,14 @@
+{
+  "name": "mei-crm",
+  "version": "1.0.0",
+  "description": "Sends enquiries to MEI CRM and reads content from it. No dependencies.",
+  "type": "module",
+  "main": "./index.js",
+  "types": "./index.d.ts",
+  "exports": { ".": { "types": "./index.d.ts", "default": "./index.js" } },
+  "files": ["index.js", "index.d.ts", "README.md"],
+  "engines": { "node": ">=18" },
+  "keywords": ["crm", "cms", "enquiry", "contact form"],
+  "author": "meiyaz",
+  "license": "UNLICENSED"
+}

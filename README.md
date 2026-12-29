@@ -23,6 +23,15 @@ Open http://localhost:3000. Rates work without any key.
 
 Keep the service key on the server only. Never start its name with `NEXT_PUBLIC_`.
 
+## MEI CRM
+
+The site can use MEI CRM for contact messages, jobs and franchise openings.
+
+1. In the CRM, add a project for the site, and the lists **Jobs** and **Franchise** under Content.
+2. Set `MEI_CRM_URL` to the address of the CRM and `MEI_CRM_KEY` to the site key of the project.
+
+Without these settings the admin page of the site does the same work. The package in `vendor/mei-crm` is a copy of the npm package, until it is published.
+
 ## Where the rates come from
 
 - World price: [xaus.com](https://xaus.com/api)

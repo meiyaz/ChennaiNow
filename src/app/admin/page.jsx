@@ -1,6 +1,7 @@
 import AdminLogin from '../../components/AdminLogin';
 import AdminPanel from '../../components/AdminPanel';
 import { adminReady, isAdmin } from '../../lib/auth';
+import { crmUrl } from '../../lib/crm';
 import { canSave, list } from '../../lib/store';
 import { today } from '../../lib/format';
 
@@ -27,7 +28,8 @@ export default async function AdminPage() {
       <h1>Admin</h1>
       {!adminReady() && <p className="mt-4">Set <code>ADMIN_PASSWORD</code> (10 characters or more) to open this page. The README has the steps.</p>}
       {adminReady() && !inside && <AdminLogin />}
-      {inside && !canSave && <p className="mt-4">You are logged in, but there is nowhere to save. Add the two Supabase settings from the README.</p>}
+      {inside && crmUrl && <p className="mt-4">New messages go to <a className="link font-semibold" href={crmUrl}>MEI CRM</a>. You can post jobs and franchise openings there too.</p>}
+      {inside && !canSave && !crmUrl && <p className="mt-4">You are logged in, but there is nowhere to save. Add the two Supabase settings from the README.</p>}
       {problem && <p className="mt-4 font-semibold text-brick">{problem}</p>}
       {items && <AdminPanel items={items} day={today()} />}
     </div>
