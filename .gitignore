@@ -41,7 +41,7 @@ next-env.d.ts
 # IDX workspace files
 .idx/
 
-# Saved items when running without Supabase
+# Saved items when running without a database
 /.data/
 .env
 firebase-debug.log
